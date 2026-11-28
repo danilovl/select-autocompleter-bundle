@@ -8,6 +8,7 @@ class NotImplementedMethodException extends BadMethodCallException
 {
     public function __construct(string $method)
     {
-        parent::__construct(sprintf('Need implement logic for method "%s', $method));
+        $message = sprintf('Need implement logic for method "%s', $method);
+        parent::__construct($message);
     }
 }

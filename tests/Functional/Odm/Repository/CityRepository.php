@@ -16,9 +16,11 @@ class CityRepository extends DocumentRepository
 {
     public function searchBigCities(AutocompleterQuery $query, Config $config): Builder
     {
+        $regex = new Regex(preg_quote($query->search), 'i');
+
         return $this->createQueryBuilder()
             ->field('population')->gte(1_000_000)
-            ->field('name')->equals(new Regex(preg_quote($query->search), 'i'))
+            ->field('name')->equals($regex)
             ->sort('name', 'ASC')
             ->skip(($query->page - 1) * $config->limit)
             ->limit($config->limit);

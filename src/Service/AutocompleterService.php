@@ -38,7 +38,8 @@ readonly class AutocompleterService
 
     public function getByName(string $name): AutocompleterInterface
     {
-        if (!$this->autocompleterContainer->has($name)) {
+        $has = $this->autocompleterContainer->has($name);
+        if (!$has) {
             throw new NotFoundHttpException;
         }
 

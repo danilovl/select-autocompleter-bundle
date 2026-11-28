@@ -22,7 +22,9 @@ class AutocompleterContainer implements AutocompleterContainerInterface
     public function addAutocompleter(string $name, string $serviceName): void
     {
         if (isset($this->autocompleters[$name])) {
-            throw new InvalidArgumentException(sprintf('Autocompleter "%s" is already registered', $name));
+            $message = sprintf('Autocompleter "%s" is already registered', $name);
+
+            throw new InvalidArgumentException($message);
         }
 
         $this->autocompleters[$name] = $serviceName;
@@ -56,7 +58,8 @@ class AutocompleterContainer implements AutocompleterContainerInterface
 
             return $service;
         }
+        $notRegisteredMessage = sprintf('Autocompleter "%s" not registered', $name);
 
-        throw new InvalidArgumentException(sprintf('Autocompleter "%s" not registered', $name));
+        throw new InvalidArgumentException($notRegisteredMessage);
     }
 }

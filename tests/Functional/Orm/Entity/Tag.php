@@ -24,10 +24,7 @@ class Tag
     #[ORM\ManyToMany(targetEntity: City::class, mappedBy: 'tags')]
     public Collection $cities;
 
-    public function __construct(
-        #[ORM\Column(type: Types::STRING)]
-        public string $name
-    ) {
+    public function __construct(#[ORM\Column(type: Types::STRING)] public string $name) {
         $this->cities = new ArrayCollection;
     }
 }

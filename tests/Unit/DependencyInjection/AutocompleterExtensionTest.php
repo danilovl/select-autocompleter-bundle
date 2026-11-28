@@ -66,10 +66,18 @@ class AutocompleterExtensionTest extends TestCase
         $autocompleterContainer = $container->get(AutocompleterContainer::class);
 
         $this->assertEquals($expected, $autocompleterContainer->has($service));
+        $has = $autocompleterContainer->has($service);
 
-        if ($autocompleterContainer->has($service)) {
+        if ($has) {
             $autocompleterContainer->get($service);
         }
+    }
+
+    public static function dataProviderHasDefinition(): Generator
+    {
+        yield ['orm.shop', true];
+        yield ['orm.product', true];
+        yield ['orm.not_exist', false];
     }
 
     private function prepareBuilder(): ContainerBuilder
@@ -97,13 +105,6 @@ class AutocompleterExtensionTest extends TestCase
         ]);
 
         return $container;
-    }
-
-    public static function dataProviderHasDefinition(): Generator
-    {
-        yield ['orm.shop', true];
-        yield ['orm.product', true];
-        yield ['orm.not_exist', false];
     }
 
     private function getYamlConfigData(): array

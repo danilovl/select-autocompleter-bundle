@@ -36,7 +36,7 @@ class ItemTest extends TestCase
         $this->assertSame([$childItem], $item->children);
     }
 
-    public function testItemThrowsExceptionIfNoChildrenAndNoId(): void
+    public function testItemWithoutChildrenAndIdThrows(): void
     {
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('If the item has no children, it must have an id');
@@ -44,7 +44,7 @@ class ItemTest extends TestCase
         new Item(id: null, text: 'Invalid item');
     }
 
-    public function testItemThrowsExceptionIfHasChildrenAndId(): void
+    public function testItemWithChildrenAndIdThrows(): void
     {
         $childItem = new ItemChildren(id: 1, text: 'Child item');
 
@@ -54,7 +54,7 @@ class ItemTest extends TestCase
         new Item(id: 1, text: 'Invalid parent item', children: [$childItem]);
     }
 
-    public function testItemThrowsExceptionIfChildrenAreNotInstanceOfItemChildren(): void
+    public function testItemRejectsForeignChildren(): void
     {
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('All children must be instances of ItemChildren');
@@ -62,7 +62,7 @@ class ItemTest extends TestCase
         new Item(id: null, text: 'Parent item', children: [new stdClass]); // @phpstan-ignore argument.type
     }
 
-    public function testItemAllowsChildrenThatAreInstanceOfItemChildren(): void
+    public function testItemAcceptsItemChildren(): void
     {
         $childItem1 = new ItemChildren(id: 1, text: 'Child item');
         $childItem2 = new ItemChildren(id: 2, text: 'Child item');

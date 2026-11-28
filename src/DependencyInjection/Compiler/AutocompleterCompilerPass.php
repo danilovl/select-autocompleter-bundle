@@ -60,7 +60,9 @@ class AutocompleterCompilerPass implements CompilerPassInterface
             $class = $customAutocompleter->getClass();
 
             if (!is_subclass_of($class, AutocompleterInterface::class)) {
-                throw new RuntimeException(sprintf('Autocompleter must implement interface %s', AutocompleterInterface::class));
+                $message = sprintf('Autocompleter must implement interface %s', AutocompleterInterface::class);
+
+                throw new RuntimeException($message);
             }
 
             if (!isset($defaultAutocompleterConfig['name'])) {
@@ -85,7 +87,9 @@ class AutocompleterCompilerPass implements CompilerPassInterface
         $attribute = AttributeHelper::getInstance($class, AsAutocompleter::class);
 
         if ($attribute === null) {
-            throw new LogicException(sprintf('The service "%s" needs to implement attribute "%s".', $serviceId, AsAutocompleter::class));
+            $message = sprintf('The service "%s" needs to implement attribute "%s".', $serviceId, AsAutocompleter::class);
+
+            throw new LogicException($message);
         }
 
         return $attribute->alias;

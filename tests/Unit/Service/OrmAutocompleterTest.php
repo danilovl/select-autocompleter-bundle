@@ -33,11 +33,12 @@ class OrmAutocompleterTest extends TestCase
         $this->repository = new ProductRepository($entityManager);
     }
 
-    public function testCreateQueryBuilderReturnsCleanBuilderOnEveryCall(): void
+    public function testQueryBuilderIsFreshEveryCall(): void
     {
         $autocompleter = $this->createAutocompleter(['search_simple' => ['name' => 'any']]);
+        $autocompleterQuery = new AutocompleterQuery('abc', 3);
 
-        $autocompleterBuilder = $autocompleter->createAutocompleterQueryBuilderPublic(new AutocompleterQuery('abc', 3));
+        $autocompleterBuilder = $autocompleter->createAutocompleterQueryBuilderPublic($autocompleterQuery);
         $first = $autocompleter->createQueryBuilderPublic();
         $second = $autocompleter->createQueryBuilderPublic();
 
@@ -49,7 +50,7 @@ class OrmAutocompleterTest extends TestCase
         $this->assertNull($first->getParameter('autocompleter_name'));
     }
 
-    public function testCreateQueryBuilderIsNotAffectedByRepositoryMethod(): void
+    public function testQueryBuilderIgnoresRepositoryMethod(): void
     {
         $autocompleter = $this->createAutocompleter(['repository' => ['method' => 'search']]);
 
@@ -58,7 +59,8 @@ class OrmAutocompleterTest extends TestCase
 
         $this->assertSame(1, $this->repository->searchCallCount);
         $this->assertSame(10, $repositoryBuilder->getMaxResults());
-        $this->assertSame('abc%', $repositoryBuilder->getParameter('custom_search')?->getValue());
+        $customSearch = $repositoryBuilder->getParameter('custom_search')?->getValue();
+        $this->assertSame('abc%', $customSearch);
 
         $this->assertNotSame($repositoryBuilder, $builder);
         $this->assertSame('SELECT p FROM ' . Product::class . ' p', $builder->getDQL());
@@ -66,7 +68,7 @@ class OrmAutocompleterTest extends TestCase
         $this->assertNull($builder->getParameter('custom_search'));
     }
 
-    public function testRepositoryMethodIsCalledForEveryQuery(): void
+    public function testRepositoryMethodCalledPerQuery(): void
     {
         $autocompleter = $this->createAutocompleter(['repository' => ['method' => 'search']]);
 
@@ -75,8 +77,10 @@ class OrmAutocompleterTest extends TestCase
 
         $this->assertSame(2, $this->repository->searchCallCount);
         $this->assertNotSame($first, $second);
-        $this->assertSame('first%', $first->getParameter('custom_search')?->getValue());
-        $this->assertSame('second%', $second->getParameter('custom_search')?->getValue());
+        $customSearch = $first->getParameter('custom_search')?->getValue();
+        $this->assertSame('first%', $customSearch);
+        $customSearch = $second->getParameter('custom_search')?->getValue();
+        $this->assertSame('second%', $customSearch);
     }
 
     public function testExcludedEntityIdUsesConfiguredValues(): void
@@ -123,10 +127,11 @@ class OrmAutocompleterTest extends TestCase
             ->createAutocompleterQueryBuilderPublic(new AutocompleterQuery('abc'));
 
         $this->assertStringContainsString("p.name {$expectedOperator} :autocompleter_name", $builder->getDQL());
-        $this->assertSame($expectedValue, $builder->getParameter('autocompleter_name')?->getValue());
+        $autocompleterName = $builder->getParameter('autocompleter_name')?->getValue();
+        $this->assertSame($expectedValue, $autocompleterName);
     }
 
-    public function testSearchPatternHasPriorityOverSearchSimple(): void
+    public function testSearchPatternBeatsSearchSimple(): void
     {
         $builder = $this->createAutocompleter([
             'search_simple' => ['name' => 'any'],
@@ -134,7 +139,8 @@ class OrmAutocompleterTest extends TestCase
         ])->createAutocompleterQueryBuilderPublic(new AutocompleterQuery('abc'));
 
         $this->assertStringContainsString('p.code LIKE :autocompleter_code', $builder->getDQL());
-        $this->assertSame('abc%', $builder->getParameter('autocompleter_code')?->getValue());
+        $autocompleterCode = $builder->getParameter('autocompleter_code')?->getValue();
+        $this->assertSame('abc%', $autocompleterCode);
         $this->assertNull($builder->getParameter('autocompleter_name'));
     }
 
@@ -174,7 +180,7 @@ class OrmAutocompleterTest extends TestCase
         $this->assertNull($builder->getParameter('autocompleter_dependent_unknown'));
     }
 
-    public function testDependentSelectConditionSkippedWhenIdsEmpty(): void
+    public function testDependentConditionSkippedForNoIds(): void
     {
         $autocompleter = $this->createAutocompleter([
             'dependent_selects' => [
@@ -213,10 +219,11 @@ class OrmAutocompleterTest extends TestCase
     #[DataProvider('provideNormalizeDependentIdsCases')]
     public function testNormalizeDependentIds(mixed $ids, array $expected): void
     {
-        $this->assertSame($expected, $this->createAutocompleter()->normalizeDependentIdsPublic($ids));
+        $normalizeDependentIdsPublic = $this->createAutocompleter()->normalizeDependentIdsPublic($ids);
+        $this->assertSame($expected, $normalizeDependentIdsPublic);
     }
 
-    public function testReverseTransformQueryBuilderIgnoresLimitAndOffset(): void
+    public function testReverseTransformIgnoresLimit(): void
     {
         $autocompleter = $this->createAutocompleter(['limit' => 2]);
         $identifiers = [1, 2, 3, 4, 5];
@@ -224,7 +231,8 @@ class OrmAutocompleterTest extends TestCase
         $builder = $autocompleter->createReverseTransformQueryBuilderPublic($identifiers);
 
         $this->assertStringContainsString('p.id IN (:autocompleter_ids)', $builder->getDQL());
-        $this->assertSame($identifiers, $builder->getParameter('autocompleter_ids')?->getValue());
+        $autocompleterIds = $builder->getParameter('autocompleter_ids')?->getValue();
+        $this->assertSame($identifiers, $autocompleterIds);
         $this->assertSame(0, $builder->getFirstResult());
         $this->assertNull($builder->getMaxResults());
     }

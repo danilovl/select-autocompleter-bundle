@@ -85,9 +85,10 @@ class AutocompleterControllerTest extends TestCase
                 $pagination = Pagination::fromConfig([
                     'more' => $query->page === 1
                 ]);
+                $page = $query->page;
 
                 return Result::fromConfig([
-                    'results' => $this->transformObjectsToItem($results[$query->page]),
+                    'results' => $this->transformObjectsToItem($results[$page]),
                     'pagination' => $pagination
                 ]);
             }

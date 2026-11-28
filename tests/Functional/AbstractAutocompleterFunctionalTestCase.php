@@ -58,29 +58,6 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     protected const array COUNTRIES = ['Czechia', 'Germany', 'France'];
 
-    abstract protected function createAutocompleter(): BaseDoctrineAutocompleter;
-
-    /**
-     * @return class-string
-     */
-    abstract protected function cityClass(): string;
-
-    abstract protected function cityId(string $name): int|string;
-
-    abstract protected function countryId(string $name): int|string;
-
-    abstract protected function notExistId(): string;
-
-    /**
-     * Condition that keeps only active cities, in the syntax of the driver.
-     */
-    abstract protected function whereActive(): string;
-
-    /**
-     * Search pattern "name starts with $search", in the syntax of the driver.
-     */
-    abstract protected function searchPatternStartsWith(): string;
-
     #[DataProvider('provideSearchSimpleCases')]
     public function testSearchSimple(string $searchType, string $search, array $expected): void
     {
@@ -117,7 +94,8 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
     #[DataProvider('providePaginationCases')]
     public function testPagination(int $page, array $expected, bool $more): void
     {
-        $result = $this->autocomplete(['limit' => 3], new AutocompleterQuery('', $page));
+        $autocompleterQuery = new AutocompleterQuery('', $page);
+        $result = $this->autocomplete(['limit' => 3], $autocompleterQuery);
 
         $this->assertSame($expected, $this->texts($result));
         $this->assertSame($more, $this->more($result));
@@ -125,8 +103,10 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testPaginationWithSearch(): void
     {
-        $first = $this->autocomplete(['limit' => 2], new AutocompleterQuery('b', 1));
-        $last = $this->autocomplete(['limit' => 2], new AutocompleterQuery('b', 3));
+        $autocompleterQuery = new AutocompleterQuery('b', 1);
+        $first = $this->autocomplete(['limit' => 2], $autocompleterQuery);
+        $autocompleterQuery = new AutocompleterQuery('b', 3);
+        $last = $this->autocomplete(['limit' => 2], $autocompleterQuery);
 
         $this->assertSame(['Berlin', 'Bonn'], $this->texts($first));
         $this->assertTrue($this->more($first));
@@ -164,9 +144,10 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testDependentSelect(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('', 1, ['country' => [(string) $this->countryId('Czechia')]]);
         $result = $this->autocomplete(
             $this->dependentOnCountryConfig(),
-            new AutocompleterQuery('', 1, ['country' => [(string) $this->countryId('Czechia')]])
+            $autocompleterQuery
         );
 
         $this->assertSame(['Brno', 'Ostrava', 'Plzen', 'Prague'], $this->texts($result));
@@ -174,12 +155,13 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testDependentSelectMultipleParents(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('o', 1, ['country' => [
+            (string) $this->countryId('Czechia'),
+            (string) $this->countryId('France')
+        ]]);
         $result = $this->autocomplete(
             $this->dependentOnCountryConfig(),
-            new AutocompleterQuery('o', 1, ['country' => [
-                (string) $this->countryId('Czechia'),
-                (string) $this->countryId('France')
-            ]])
+            $autocompleterQuery
         );
 
         $this->assertSame(['Bordeaux', 'Brno', 'Lyon', 'Ostrava'], $this->texts($result));
@@ -187,9 +169,10 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testDependentSelectUnknownNameIsIgnored(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('', 1, ['unknown' => [(string) $this->countryId('Czechia')]]);
         $result = $this->autocomplete(
             [...$this->dependentOnCountryConfig(), 'limit' => 100],
-            new AutocompleterQuery('', 1, ['unknown' => [(string) $this->countryId('Czechia')]])
+            $autocompleterQuery
         );
 
         $this->assertCount(count(self::CITIES), $result->results);
@@ -197,9 +180,10 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testDependentSelectEmptyIdsAreIgnored(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('', 1, ['country' => ['']]);
         $result = $this->autocomplete(
             [...$this->dependentOnCountryConfig(), 'limit' => 100],
-            new AutocompleterQuery('', 1, ['country' => ['']])
+            $autocompleterQuery
         );
 
         $this->assertCount(count(self::CITIES), $result->results);
@@ -207,9 +191,10 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testRepositoryMethod(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('i', 1);
         $result = $this->autocomplete(
             ['repository' => ['method' => 'searchBigCities'], 'limit' => 2],
-            new AutocompleterQuery('i', 1)
+            $autocompleterQuery
         );
 
         $this->assertSame(['Berlin', 'Munich'], $this->texts($result));
@@ -281,7 +266,7 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         new AutocompleterTransformer($autocompleter)->reverseTransform($this->notExistId());
     }
 
-    public function testTransformerReverseTransformMalformedId(): void
+    public function testReverseTransformMalformedId(): void
     {
         $autocompleter = $this->createConfiguredAutocompleter([]);
 
@@ -290,17 +275,18 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         new AutocompleterTransformer($autocompleter)->reverseTransform('not-an-id');
     }
 
-    public function testDependentSelectMalformedIdReturnsNothing(): void
+    public function testDependentSelectMalformedId(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('', 1, ['country' => ['not-an-id']]);
         $result = $this->autocomplete(
             $this->dependentOnCountryConfig(),
-            new AutocompleterQuery('', 1, ['country' => ['not-an-id']])
+            $autocompleterQuery
         );
 
         $this->assertSame([], $this->texts($result));
     }
 
-    public function testTransformerReverseTransformRespectsWhere(): void
+    public function testReverseTransformRespectsWhere(): void
     {
         $autocompleter = $this->createConfiguredAutocompleter(['where' => [$this->whereActive()]]);
 
@@ -309,7 +295,7 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         new AutocompleterTransformer($autocompleter)->reverseTransform((string) $this->cityId('Plzen'));
     }
 
-    public function testTransformerReverseTransformRespectsExcludedEntityId(): void
+    public function testReverseTransformSkipsExcludedId(): void
     {
         $autocompleter = $this->createConfiguredAutocompleter(['excluded_entity_id' => [$this->cityId('Brno')]]);
 
@@ -362,13 +348,14 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testAllConditionsCombined(): void
     {
+        $autocompleterQuery = new AutocompleterQuery('r', 1, ['country' => [(string) $this->countryId('Czechia')]]);
         $result = $this->autocomplete(
             [
                 ...$this->dependentOnCountryConfig(),
                 'where' => [$this->whereActive()],
                 'excluded_entity_id' => [$this->cityId('Prague')]
             ],
-            new AutocompleterQuery('r', 1, ['country' => [(string) $this->countryId('Czechia')]])
+            $autocompleterQuery
         );
 
         $this->assertSame(['Brno', 'Ostrava'], $this->texts($result));
@@ -449,7 +436,7 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         $this->assertSame([], $multiple);
     }
 
-    public function testTransformerReverseTransformPartlyInvalid(): void
+    public function testReverseTransformPartlyInvalid(): void
     {
         $autocompleter = $this->createConfiguredAutocompleter(['multiple' => true]);
 
@@ -494,6 +481,29 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         yield 'last page' => [4, ['Plzen', 'Prague'], false];
         yield 'out of range page' => [5, [], false];
     }
+
+    abstract protected function createAutocompleter(): BaseDoctrineAutocompleter;
+
+    /**
+     * @return class-string
+     */
+    abstract protected function cityClass(): string;
+
+    abstract protected function cityId(string $name): int|string;
+
+    abstract protected function countryId(string $name): int|string;
+
+    abstract protected function notExistId(): string;
+
+    /**
+     * Condition that keeps only active cities, in the syntax of the driver.
+     */
+    abstract protected function whereActive(): string;
+
+    /**
+     * Search pattern "name starts with $search", in the syntax of the driver.
+     */
+    abstract protected function searchPatternStartsWith(): string;
 
     protected function dependentOnCountryConfig(): array
     {

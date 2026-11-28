@@ -16,7 +16,7 @@ class DependentSelectResolverTest extends TestCase
         $this->resolver = new DependentSelectResolver;
     }
 
-    public function testConfigureOptionsWithMultipleDependentSelects(): void
+    public function testOptionsWithSeveralDependentSelects(): void
     {
         $optionsResolver = new OptionsResolver;
         $this->resolver->configureOptions($optionsResolver, new DependentSelect);

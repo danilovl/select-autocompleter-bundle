@@ -19,10 +19,11 @@ class PaginatorAdapterStrategy
     public function chooseAdapter(): PaginatorAdapterInterface
     {
         $class = get_class($this->paginatorBuilderObject->autocompleterQueryBuilder);
+        $message = sprintf('Adapter for class %s not found', $class);
         $this->adapter = match ($class) {
             'Doctrine\ORM\QueryBuilder' => new OrmAdapter($this->paginatorBuilderObject),
             'Doctrine\ODM\MongoDB\Query\Builder' => new OdmAdapter($this->paginatorBuilderObject),
-            default => throw new RuntimeException(sprintf('Adapter for class %s not found', $class)),
+            default => throw new RuntimeException($message),
         };
 
         return $this->adapter;

@@ -44,8 +44,9 @@ class AutocompleterCompilerPassTest extends TestCase
         $autocompleterContainer = $container->get(AutocompleterContainer::class);
 
         $this->assertEquals($expected, $autocompleterContainer->has($service));
+        $has = $autocompleterContainer->has($service);
 
-        if ($autocompleterContainer->has($service)) {
+        if ($has) {
             $autocompleterContainer->get($service);
         }
     }
@@ -74,6 +75,12 @@ class AutocompleterCompilerPassTest extends TestCase
         $container->compile();
 
         return $container;
+    }
+
+    public static function dataProviderHasDefinition(): Generator
+    {
+        yield ['orm.not_exist', false];
+        yield ['own.as_autocompleter_attribute', true];
     }
 
     private function prepareBuilder(): ContainerBuilder
@@ -121,12 +128,6 @@ class AutocompleterCompilerPassTest extends TestCase
         ]);
 
         return $container;
-    }
-
-    public static function dataProviderHasDefinition(): Generator
-    {
-        yield ['orm.not_exist', false];
-        yield ['own.as_autocompleter_attribute', true];
     }
 
     private static function getYamlConfigData(): array

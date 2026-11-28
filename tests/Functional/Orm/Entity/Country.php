@@ -14,8 +14,5 @@ class Country
     #[ORM\Column(type: Types::INTEGER)]
     public ?int $id = null;
 
-    public function __construct(
-        #[ORM\Column(type: Types::STRING)]
-        public string $name
-    ) {}
+    public function __construct(#[ORM\Column(type: Types::STRING)] public string $name) {}
 }
