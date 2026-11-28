@@ -15,8 +15,8 @@ The main feature of this bundle is that the list of choices is retrieved via a r
 
 ### Requirements
 
-* PHP 8.5 or higher
-* Symfony 8.0 or higher
+  * PHP 8.5 or higher
+  * Symfony 8.0 or higher
 
 ### 1. Installation
 
@@ -109,7 +109,7 @@ danilovl_select_autocompleter:
     image_result_width: '100px'
     image_selection_width: '18px'
     limit: 10
-    base_template: '@SelectAutocompleter/Form/versions.html.twig'  
+    base_template: '@SelectAutocompleter/Form/versions.html.twig'
     cdn:
       auto: false
       link: 'https://cdn.jsdelivr.net/npm/select2@4.0.12/dist/css/select2.min.css'
@@ -135,7 +135,7 @@ danilovl_select_autocompleter:
     security:
       public_access: false
       voter: 'danilovl.select_autocompleter.voter.default'
-      role: 
+      role:
         - ROLE_ADMIN
         - ROLE_API
       condition: 'or'
@@ -294,11 +294,27 @@ danilovl_select_autocompleter:
 Generated SQL query.
 
 ```sql
-where (e.active = true AND e.id > 100) AND 
+where (e.active = true AND e.id > 100) AND
       (DATE_ADD(e.published_at, 10, "day") >= CURRENT_TIMESTAMP()) AND
       (e.total_amount >= 50 AND e.total_amount <= 15000) AND
       (e.prepared = 1 OR e.sent = 1)  AND
       (e.id IN (1,2))
+```
+
+For `odm` every `where` item is a MongoDB query document written as (extended) JSON.
+
+```yaml
+# config/config.yaml
+
+...
+danilovl_select_autocompleter:
+  odm:
+    - name: 'city'
+      class: 'App\Document\City'
+      where:
+        - '{"active": true}'
+        - '{"population": {"$gte": 1000000}}'
+        - '{"createdAt": {"$gte": {"$date": "2020-01-01T00:00:00Z"}}}'
 ```
 
 #### 3.6 Order by
@@ -343,11 +359,11 @@ danilovl_select_autocompleter:
   orm:
     - name: 'user'
       class: 'App:User'
-      property: 'username'   
-    
+      property: 'username'
+
     - name: 'group'
       class: 'App:Group'
-      property: 'name'   
+      property: 'name'
       property_search_type: 'equal'
 ```
 
@@ -369,7 +385,7 @@ danilovl_select_autocompleter:
   orm:
     - name: 'group'
       class: 'App:Group'
-      property: 'name' 
+      property: 'name'
       search_simple:
         name: 'start'
         text: 'any'
@@ -390,14 +406,14 @@ danilovl_select_autocompleter:
   orm:
     - name: 'group'
       class: 'App:Group'
-      property: 'name' 
+      property: 'name'
       search_pattern:
         name: 'group_$search%%'
         description: '%%$search%%'
 
     - name: 'product'
       class: 'App:Product'
-      property: 'name' 
+      property: 'name'
       search_pattern:
         price: 'EUR%%'
 ```
@@ -414,7 +430,7 @@ danilovl_select_autocompleter:
   orm:
     - name: 'group'
       class: 'App:Group'
-      property: 'name' 
+      property: 'name'
       to_string:
         auto: true
 ```
@@ -514,7 +530,7 @@ danilovl_select_autocompleter:
         public_access: false
         role:
           - 'ROLE_USER'
-          - 'ROLE_ADMIN'  
+          - 'ROLE_ADMIN'
 ```
 
 ### 5. Security
@@ -531,7 +547,7 @@ Restrict access for all autocompleters.
 ...
 danilovl_select_autocompleter:
   default_option:
-    security: 
+    security:
       role:
         - 'ROLE_USER'
         - 'ROLE_ADMIN'
@@ -544,7 +560,7 @@ You can user condition `or` or `and`
 ...
 danilovl_select_autocompleter:
   default_option:
-    security: 
+    security:
       role:
         - 'ROLE_USER'
         - 'ROLE_ADMIN'
@@ -558,7 +574,7 @@ If the user has no role `ROLE_USER` or `ROLE_ADMIN`, voter return `false`
 ...
 danilovl_select_autocompleter:
   default_option:
-    security: 
+    security:
       role:
         - 'ROLE_USER'
         - 'ROLE_ADMIN'
@@ -577,10 +593,10 @@ danilovl_select_autocompleter:
   orm:
     - name: 'user'
       class: 'App:User'
-      security: 
+      security:
         role:
           - 'ROLE_USER'
-          - 'ROLE_ADMIN'      
+          - 'ROLE_ADMIN'
 ```
 
 #### 5.2 By URL patterns
@@ -641,7 +657,7 @@ class CustomAutocompleterVoter extends Voter
             throw new LogicException('This code should not be reached!');
         }
 
-        // custom logic    
+        // custom logic
 
         return true;
     }
@@ -670,7 +686,7 @@ Set voter for all autocompleters.
 ...
 danilovl_select_autocompleter:
   default_option:
-    security: 
+    security:
       voter: 'app.voter.custom'
 ```
 
@@ -684,7 +700,7 @@ danilovl_select_autocompleter:
   orm:
     - name: 'user'
       class: 'App:User'
-      security: 
+      security:
         voter: 'app.voter.custom'
 ```
 
@@ -737,7 +753,7 @@ For example entity - `City` dependent on `Country` and `Region`.
 danilovl_select_autocompleter:
   orm:
     - name: 'autocompleter-country'
-      class: 'App:Country' 
+      class: 'App:Country'
 
     - name: 'autocompleter-region'
       class: 'App:Region'
@@ -746,7 +762,7 @@ danilovl_select_autocompleter:
       class: 'App:City'
       dependent_selects:
         - name: 'dependent_on_country'
-          parent_property: 'country'  
+          parent_property: 'country'
 
         - name: 'dependent_on_region'
           parent_property: 'region'
@@ -801,7 +817,7 @@ class CityType extends AbstractType
                 'autocompleter' => [
                     'name' => 'orm.country'
                 ]
-            ]) 
+            ])
             ->add('cityByCountry', AutocompleterType::class, [
                 'autocompleter' => [
                     'name' => 'orm.city',
@@ -810,12 +826,12 @@ class CityType extends AbstractType
                         'parent_field' => 'cityByCountry'
                     ]
                 ]
-            ]) 
+            ])
             ->add('region', AutocompleterType::class, [
                 'autocompleter' => [
                     'name' => 'orm.region'
                 ]
-             ])   
+             ])
             ->add('cityByRegion', AutocompleterType::class, [
                 'autocompleter' => [
                     'name' => 'orm.city',
@@ -907,7 +923,7 @@ danilovl_select_autocompleter:
       class: 'App:Firm'
       route:
         name: 'danilovl_select_autocomplete_firm'
-        parameters: 
+        parameters:
           id: 200
           enable_migraiton: 'yes'
 ```
@@ -1010,7 +1026,7 @@ danilovl_select_autocompleter:
   own:
     - name: 'customShop'
       class: 'App:Shop'
-``` 
+```
 
 ```php
 <?php declare(strict_types=1);
@@ -1208,15 +1224,15 @@ Create your own custom autocompleter template that extends `versions.html.twig` 
 {% block initialize %}
     {# new code #}
 {% endblock %}
- 
+
 {% block select_event_selecting %}
     {# new code #}
-{% endblock %} 
+{% endblock %}
 
 {% block select_event_unselecting %}
     {# new code #}
 {% endblock %}
- 
+
 {% block widget_NEW_WIDGET_NAME %}
     {# new code #}
 {% endblock %}
@@ -1232,7 +1248,7 @@ For all autocompleters.
 ...
 danilovl_select_autocompleter:
   default_option:
-    base_template: 'autocompleter/custom_widget_template.html.twig'     
+    base_template: 'autocompleter/custom_widget_template.html.twig'
 ```
 
 Or for some specific autocompleter.
@@ -1245,8 +1261,8 @@ danilovl_select_autocompleter:
   orm:
     - name: 'user'
       class: 'App:User'
-      property: 'username'   
-      base_template: 'autocompleter/custom_widget_template.html.twig'  
+      property: 'username'
+      base_template: 'autocompleter/custom_widget_template.html.twig'
 ```
 
 ## License

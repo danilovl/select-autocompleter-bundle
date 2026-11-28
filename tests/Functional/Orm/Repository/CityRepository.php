@@ -1,0 +1,31 @@
+<?php declare(strict_types=1);
+
+namespace Danilovl\SelectAutocompleterBundle\Tests\Functional\Orm\Repository;
+
+use Danilovl\SelectAutocompleterBundle\Model\Autocompleter\AutocompleterQuery;
+use Danilovl\SelectAutocompleterBundle\Model\Config\Config;
+use Danilovl\SelectAutocompleterBundle\Tests\Functional\Orm\Entity\City;
+use Doctrine\ORM\{
+    QueryBuilder,
+    EntityRepository
+};
+
+/**
+ * @extends EntityRepository<City>
+ */
+class CityRepository extends EntityRepository
+{
+    public function searchBigCities(AutocompleterQuery $query, Config $config): QueryBuilder
+    {
+        $alias = $config->rootAlias;
+
+        return $this->createQueryBuilder($alias)
+            ->andWhere("$alias.population >= :population")
+            ->andWhere("$alias.name LIKE :search")
+            ->setParameter('population', 1_000_000)
+            ->setParameter('search', '%' . $query->search . '%')
+            ->orderBy("$alias.name", 'ASC')
+            ->setFirstResult(($query->page - 1) * $config->limit)
+            ->setMaxResults($config->limit);
+    }
+}

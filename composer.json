@@ -41,6 +41,7 @@
     },
     "scripts": {
         "tests": "vendor/bin/phpunit tests/Unit",
+        "tests-functional": "vendor/bin/phpunit tests/Functional",
         "phpstan": "phpstan analyse -c phpstan.neon src tests --no-progress",
         "phpstan-generate-baseline": "@php vendor/bin/phpstan analyse --level 9  --configuration phpstan.neon  src/ tests/ --generate-baseline",
         "cs-fixer": "vendor/bin/php-cs-fixer fix --allow-risky=yes",

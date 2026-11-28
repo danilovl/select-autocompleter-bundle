@@ -19,6 +19,8 @@ use Symfony\Bridge\Doctrine\Form\ChoiceList\{
 
 class OrmAutocompleter extends BaseDoctrineAutocompleter
 {
+    protected const string LIKE_ESCAPE_CHAR = '!';
+
     /**
      * @param string[] $identifiers
      */
@@ -92,6 +94,8 @@ class OrmAutocompleter extends BaseDoctrineAutocompleter
 
         $alias = $this->config->rootAlias;
         $or = $builder->expr()->orX();
+        $escapeChar = self::LIKE_ESCAPE_CHAR;
+        $search = $this->escapeLike($query->search);
 
         if (empty($this->config->searchPattern)) {
             foreach ($this->config->searchSimple as $field => $searchType) {
@@ -102,18 +106,32 @@ class OrmAutocompleter extends BaseDoctrineAutocompleter
                     $end = in_array($searchType, [SearchConstant::START, SearchConstant::ANY]) ? '%' : '';
                     $start = in_array($searchType, [SearchConstant::END, SearchConstant::ANY]) ? '%' : '';
 
-                    $or->add("{$alias}.{$field} LIKE :autocompleter_{$field}");
-                    $builder->setParameter("autocompleter_{$field}", $start . $query->search . $end);
+                    $or->add("{$alias}.{$field} LIKE :autocompleter_{$field} ESCAPE '{$escapeChar}'");
+                    $builder->setParameter("autocompleter_{$field}", $start . $search . $end);
                 }
             }
         }
 
         foreach ($this->config->searchPattern as $field => $pattern) {
-            $or->add("{$alias}.{$field} LIKE :autocompleter_{$field}");
-            $builder->setParameter("autocompleter_{$field}", str_replace('$search', $query->search, $pattern));
+            $or->add("{$alias}.{$field} LIKE :autocompleter_{$field} ESCAPE '{$escapeChar}'");
+            $builder->setParameter("autocompleter_{$field}", str_replace('$search', $search, $pattern));
         }
 
         $builder->andWhere($or);
+    }
+
+    /**
+     * Makes LIKE wildcards in user input literal, so "%" or "_" do not match everything.
+     */
+    protected function escapeLike(string $search): string
+    {
+        $escapeChar = self::LIKE_ESCAPE_CHAR;
+
+        return str_replace(
+            [$escapeChar, '%', '_'],
+            [$escapeChar . $escapeChar, $escapeChar . '%', $escapeChar . '_'],
+            $search
+        );
     }
 
     protected function addingOrderBy(QueryBuilder $builder): void

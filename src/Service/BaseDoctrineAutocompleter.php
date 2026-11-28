@@ -44,12 +44,13 @@ abstract class BaseDoctrineAutocompleter extends BaseAutocompleter
     }
 
     /**
+     * Identifiers are passed as they are: identifier type (integer, ObjectId, UUID, ...)
+     * is converted by Doctrine according to the mapping of the id property.
+     *
      * @param string[] $identifiers
      */
     public function reverseTransform(array $identifiers): array
     {
-        $identifiers = array_map('intval', $identifiers);
-
         return $this->getLoader()->getEntitiesByIds(
             $this->config->idProperty,
             $identifiers

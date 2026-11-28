@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   php:
     build:
@@ -10,3 +8,23 @@ services:
     volumes:
       - "./:/var/www/html/app"
     working_dir: /var/www/html/app
+    environment:
+      MONGODB_URL: 'mongodb://mongo:27017'
+      MONGODB_DB: 'select_autocompleter_test'
+      DATABASE_URL: 'mysql://root:root@mysql:3306/select_autocompleter_test?serverVersion=8.4&charset=utf8mb4'
+    depends_on:
+      - mongo
+      - mysql
+
+  mongo:
+    image: mongo:8
+    ports:
+      - '27017:27017'
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: 'root'
+      MYSQL_DATABASE: 'select_autocompleter_test'
+    ports:
+      - '3306:3306'

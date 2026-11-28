@@ -7,13 +7,18 @@ use Danilovl\SelectAutocompleterBundle\Constant\{
     SearchConstant,
     OrderByConstant
 };
+use Danilovl\SelectAutocompleterBundle\Exception\RuntimeException;
 use Danilovl\SelectAutocompleterBundle\Model\Autocompleter\AutocompleterQuery;
 use Danilovl\SelectAutocompleterBundle\Tool\Paginator\Interfaces\PaginatorInterface;
 use Danilovl\SelectAutocompleterBundle\Tool\Paginator\Paginator;
 use Symfony\Bridge\Doctrine\Form\ChoiceList\EntityLoaderInterface;
 use Doctrine\Bundle\MongoDBBundle\Form\ChoiceList\MongoDBQueryBuilderLoader;
 use Doctrine\ODM\MongoDB\Query\Builder;
-use MongoDB\BSON\Regex;
+use MongoDB\BSON\{
+    Regex,
+    Document
+};
+use Throwable;
 
 class OdmAutocompleter extends BaseDoctrineAutocompleter
 {
@@ -131,11 +136,39 @@ class OdmAutocompleter extends BaseDoctrineAutocompleter
         }
     }
 
+    /**
+     * Each "where" item is a MongoDB query document written as (extended) JSON,
+     * for example '{"active": true}' or '{"createdAt": {"$gte": {"$date": "2020-01-01T00:00:00Z"}}}'.
+     */
     protected function addingWhere(Builder $builder): void
     {
         foreach ($this->config->where as $where) {
-            $builder->addAnd($where);
+            $builder->addAnd($this->parseWhere($where));
         }
+    }
+
+    protected function parseWhere(mixed $where): array
+    {
+        if (is_array($where)) {
+            return $where;
+        }
+
+        if (!is_string($where)) {
+            throw new RuntimeException(sprintf('ODM "where" condition must be a JSON string, "%s" given.', get_debug_type($where)));
+        }
+
+        try {
+            /** @var array $condition */
+            $condition = Document::fromJSON($where)->toPHP([
+                'root' => 'array',
+                'document' => 'array',
+                'array' => 'array'
+            ]);
+        } catch (Throwable $exception) {
+            throw new RuntimeException(sprintf('ODM "where" condition "%s" is not a valid JSON query document.', $where), 0, $exception);
+        }
+
+        return $condition;
     }
 
     protected function excludedEntityId(Builder $builder): void

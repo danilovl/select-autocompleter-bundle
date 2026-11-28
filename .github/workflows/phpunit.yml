@@ -5,21 +5,23 @@ on:
   - workflow_dispatch
 
 jobs:
-  docker:
+  checks:
+    name: Code style, static analysis and unit tests
     timeout-minutes: 15
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.5
+          extensions: mongodb
 
       - name: Install dependencies
-        run: composer install
+        uses: ramsey/composer-install@v3
 
       - name: Run cs-fixer-check
         run: composer cs-fixer-check
@@ -27,5 +29,55 @@ jobs:
       - name: Run phpstan
         run: composer phpstan
 
-      - name: Run tests
+      - name: Run unit tests
         run: composer tests
+
+  functional:
+    name: Functional tests (MySQL, MongoDB)
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: select_autocompleter_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/select_autocompleter_test?serverVersion=8.4&charset=utf8mb4'
+      MONGODB_URL: 'mongodb://127.0.0.1:27017'
+      MONGODB_DB: 'select_autocompleter_test'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: mongodb, pdo_mysql
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v3
+
+      - name: Run functional tests
+        run: composer tests-functional -- --fail-on-skipped
