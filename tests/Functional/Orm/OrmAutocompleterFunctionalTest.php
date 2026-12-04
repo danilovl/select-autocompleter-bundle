@@ -89,29 +89,35 @@ class OrmAutocompleterFunctionalTest extends AbstractAutocompleterFunctionalTest
     public function testDependentSelectManyToMany(): void
     {
         $autocompleterQuery = new AutocompleterQuery('', 1, ['city' => [(string) $this->cityId('Prague')]]);
-        $result = $this->createConfiguredAutocompleter([
+        $options = [
             'class' => Tag::class,
-            'dependent_selects' => [[
-                'name' => 'city',
-                'parent_property' => 'id',
-                'many_to_many' => ['city' => 'e.cities']
-            ]]
-        ])->autocomplete($autocompleterQuery);
+            'dependent_selects' => [
+                [
+                    'name' => 'city',
+                    'parent_property' => 'id',
+                    'many_to_many' => ['city' => 'e.cities']
+                ]
+            ]
+        ];
+        $result = $this->createConfiguredAutocompleter($options)->autocomplete($autocompleterQuery);
 
         $this->assertSame(['capital', 'university'], $this->texts($result));
     }
 
     public function testManyToManyParentsPaginated(): void
     {
-        $autocompleter = $this->createConfiguredAutocompleter([
+        $options = [
             'class' => Tag::class,
             'limit' => 1,
-            'dependent_selects' => [[
-                'name' => 'city',
-                'parent_property' => 'id',
-                'many_to_many' => ['city' => 'e.cities']
-            ]]
-        ]);
+            'dependent_selects' => [
+                [
+                    'name' => 'city',
+                    'parent_property' => 'id',
+                    'many_to_many' => ['city' => 'e.cities']
+                ]
+            ]
+        ];
+        $autocompleter = $this->createConfiguredAutocompleter($options);
 
         $query = ['city' => [(string) $this->cityId('Prague'), (string) $this->cityId('Berlin')]];
         $autocompleterQuery = new AutocompleterQuery('', 1, $query);

@@ -49,9 +49,11 @@ class OdmAutocompleterFunctionalTest extends AbstractAutocompleterFunctionalTest
         $config->setDefaultDB(self::env('MONGODB_DB') ?? 'select_autocompleter_test');
         $config->setMetadataDriverImpl(new AttributeDriver([__DIR__ . '/Document']));
         $config->setUseNativeLazyObject(true);
-        $config->setHydratorDir(sys_get_temp_dir() . '/select-autocompleter-odm/hydrators');
+        $hydratorDir = sys_get_temp_dir() . '/select-autocompleter-odm/hydrators';
+        $config->setHydratorDir($hydratorDir);
         $config->setHydratorNamespace('Hydrators');
-        $config->setPersistentCollectionDir(sys_get_temp_dir() . '/select-autocompleter-odm/collections');
+        $persistentCollectionDir = sys_get_temp_dir() . '/select-autocompleter-odm/collections';
+        $config->setPersistentCollectionDir($persistentCollectionDir);
         $config->setPersistentCollectionNamespace('PersistentCollections');
 
         $documentManager = DocumentManager::create(new Client($url), $config);

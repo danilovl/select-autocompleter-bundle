@@ -34,7 +34,9 @@ class OdmAutocompleterTest extends TestCase
     {
         $pattern = $this->autocompleter->createSearchSimplePatternPublic('abc', $searchType);
 
-        $this->assertSame($expected, preg_match('/' . $pattern . '/i', $value) === 1);
+        $regex = '/' . $pattern . '/i';
+
+        $this->assertSame($expected, preg_match($regex, $value) === 1);
     }
 
     public function testSearchSimplePatternEscapesUserInput(): void
@@ -42,8 +44,10 @@ class OdmAutocompleterTest extends TestCase
         $pattern = $this->autocompleter->createSearchSimplePatternPublic('a.b(c', 'equal');
 
         $this->assertSame('^a\.b\(c$', $pattern);
-        $this->assertSame(1, preg_match('/' . $pattern . '/', 'a.b(c'));
-        $this->assertSame(0, preg_match('/' . $pattern . '/', 'aXb(c'));
+        $regex = '/' . $pattern . '/';
+
+        $this->assertSame(1, preg_match($regex, 'a.b(c'));
+        $this->assertSame(0, preg_match($regex, 'aXb(c'));
     }
 
     public function testSearchPatternEscapesUserInput(): void

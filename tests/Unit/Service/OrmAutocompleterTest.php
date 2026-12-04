@@ -133,10 +133,11 @@ class OrmAutocompleterTest extends TestCase
 
     public function testSearchPatternBeatsSearchSimple(): void
     {
-        $builder = $this->createAutocompleter([
+        $options = [
             'search_simple' => ['name' => 'any'],
             'search_pattern' => ['code' => '$search%']
-        ])->createAutocompleterQueryBuilderPublic(new AutocompleterQuery('abc'));
+        ];
+        $builder = $this->createAutocompleter($options)->createAutocompleterQueryBuilderPublic(new AutocompleterQuery('abc'));
 
         $this->assertStringContainsString('p.code LIKE :autocompleter_code', $builder->getDQL());
         $autocompleterCode = $builder->getParameter('autocompleter_code')?->getValue();
@@ -161,16 +162,18 @@ class OrmAutocompleterTest extends TestCase
 
     public function testDependentSelectCondition(): void
     {
-        $autocompleter = $this->createAutocompleter([
+        $options = [
             'dependent_selects' => [
                 ['name' => 'shop', 'parent_property' => 'shop', 'parent_field' => 'shop']
             ]
-        ]);
+        ];
+        $autocompleter = $this->createAutocompleter($options);
 
-        $query = new AutocompleterQuery(dependentId: [
+        $dependentId = [
             'shop' => ['1', '', '2', null],
             'unknown' => ['3']
-        ]);
+        ];
+        $query = new AutocompleterQuery(dependentId: $dependentId);
 
         $builder = $autocompleter->createAutocompleterQueryBuilderPublic($query);
         $parameter = $builder->getParameter('autocompleter_dependent_shop');
@@ -182,11 +185,12 @@ class OrmAutocompleterTest extends TestCase
 
     public function testDependentConditionSkippedForNoIds(): void
     {
-        $autocompleter = $this->createAutocompleter([
+        $options = [
             'dependent_selects' => [
                 ['name' => 'shop', 'parent_property' => 'shop', 'parent_field' => 'shop']
             ]
-        ]);
+        ];
+        $autocompleter = $this->createAutocompleter($options);
 
         $builder = $autocompleter->createAutocompleterQueryBuilderPublic(
             new AutocompleterQuery(dependentId: ['shop' => ['', null]])
@@ -197,7 +201,7 @@ class OrmAutocompleterTest extends TestCase
 
     public function testDependentSelectManyToManyJoin(): void
     {
-        $autocompleter = $this->createAutocompleter([
+        $options = [
             'dependent_selects' => [
                 [
                     'name' => 'tag',
@@ -206,7 +210,8 @@ class OrmAutocompleterTest extends TestCase
                     'many_to_many' => ['t' => 'p.tags']
                 ]
             ]
-        ]);
+        ];
+        $autocompleter = $this->createAutocompleter($options);
 
         $builder = $autocompleter->createAutocompleterQueryBuilderPublic(
             new AutocompleterQuery(dependentId: ['tag' => ['4']])
@@ -278,7 +283,7 @@ class OrmAutocompleterTest extends TestCase
 
     private function createConfig(array $config): Config
     {
-        return Config::fromConfig([
+        $configData = [
             'name' => 'product',
             'class' => Product::class,
             'root_alias' => 'p',
@@ -301,6 +306,8 @@ class OrmAutocompleterTest extends TestCase
                 'extra' => []
             ],
             ...$config
-        ]);
+        ];
+
+        return Config::fromConfig($configData);
     }
 }

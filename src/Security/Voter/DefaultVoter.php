@@ -39,8 +39,12 @@ class DefaultVoter extends Voter
     /**
      * @param AutocompleterInterface $subject
      */
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
-    {
+    protected function voteOnAttribute(
+        string $attribute,
+        mixed $subject,
+        TokenInterface $token,
+        ?Vote $vote = null
+    ): bool {
         if ($attribute !== VoterSupportConstant::GET_DATA) {
             throw new LogicException('This code should not be reached!');
         }

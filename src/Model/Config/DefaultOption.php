@@ -28,8 +28,10 @@ readonly class DefaultOption
 
     public static function fromDefaultYaml(): self
     {
+        $defaultConfigPath = __DIR__ . self::DIR_DEFAULT_CONFIG;
+
         /** @var array{default: array} $yaml */
-        $yaml = Yaml::parseFile(__DIR__ . self::DIR_DEFAULT_CONFIG);
+        $yaml = Yaml::parseFile($defaultConfigPath);
 
         return self::fromConfig($yaml['default']);
     }

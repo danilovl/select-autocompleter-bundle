@@ -117,7 +117,7 @@ class AutocompleterCompilerPassTest extends TestCase
         $managerRegistry = new Definition(Registry::class, [new Container, [], [], 'default', 'default']);
         $managerRegistry->setPublic(true);
 
-        $container->addDefinitions([
+        $definitions = [
             'security.helper' => $security,
             TestAsAutocompleter::class => $testAutocompleterAttribute,
             TestNotExistClassAsAutocompleter::class => $testNotExistClassAutocompleterAttribute,
@@ -125,7 +125,8 @@ class AutocompleterCompilerPassTest extends TestCase
             TokenStorageInterface::class => $tokenStorage,
             Environment::class => $environment,
             ManagerRegistry::class => $managerRegistry
-        ]);
+        ];
+        $container->addDefinitions($definitions);
 
         return $container;
     }

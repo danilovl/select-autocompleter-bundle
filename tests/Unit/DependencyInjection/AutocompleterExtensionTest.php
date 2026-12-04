@@ -97,12 +97,13 @@ class AutocompleterExtensionTest extends TestCase
         $managerRegistry = new Definition(Registry::class, [new Container, [], [], 'default', 'default']);
         $managerRegistry->setPublic(true);
 
-        $container->addDefinitions([
+        $definitions = [
             'security.helper' => $security,
             TokenStorageInterface::class => $tokenStorage,
             Environment::class => $environment,
             ManagerRegistry::class => $managerRegistry
-        ]);
+        ];
+        $container->addDefinitions($definitions);
 
         return $container;
     }

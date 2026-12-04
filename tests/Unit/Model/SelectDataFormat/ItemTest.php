@@ -113,11 +113,12 @@ class ItemTest extends TestCase
             ]
         ];
 
-        $config = Config::fromConfig([
+        $configData = [
             'id_property' => 'id',
             'to_string' => ['auto' => true],
             ...$defaultConfig
-        ]);
+        ];
+        $config = Config::fromConfig($configData);
 
         $object = new class() {
             public int $id = 1;
@@ -130,12 +131,13 @@ class ItemTest extends TestCase
 
         yield [$object, $config, new Item(1, '__toString')];
 
-        $config = Config::fromConfig([
+        $configData = [
             'id_property' => 'id',
             'image' => 'image',
             'to_string' => ['auto' => true],
             ...$defaultConfig
-        ]);
+        ];
+        $config = Config::fromConfig($configData);
 
         $object = new class() {
             public int $id = 1;
@@ -150,11 +152,12 @@ class ItemTest extends TestCase
 
         yield [$object, $config, new Item(1, '__toString', 'image')];
 
-        $config = Config::fromConfig([
+        $configData = [
             'id_property' => 'id',
             'to_string' => ['properties' => ['lastName', 'lastname']],
             ...$defaultConfig
-        ]);
+        ];
+        $config = Config::fromConfig($configData);
 
         $object = new class() {
             public int $id = 1;
@@ -166,11 +169,12 @@ class ItemTest extends TestCase
 
         yield [$object, $config, new Item(1, 'lastName lastname')];
 
-        $config = Config::fromConfig([
+        $configData = [
             'id_property' => 'id',
             'to_string' => ['properties' => ['lastName', 'lastname'], 'format' => '%s - %s'],
             ...$defaultConfig
-        ]);
+        ];
+        $config = Config::fromConfig($configData);
 
         $object = new class() {
             public int $id = 1;

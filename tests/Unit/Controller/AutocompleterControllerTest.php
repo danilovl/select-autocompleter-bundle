@@ -43,7 +43,7 @@ class AutocompleterControllerTest extends TestCase
             {
                 parent::__construct($registry, $resolver);
 
-                $this->config = Config::fromConfig([
+                $config = [
                     'name' => 'test',
                     'root_alias' => 'a',
                     'id_property' => 'id',
@@ -64,7 +64,8 @@ class AutocompleterControllerTest extends TestCase
                         'parameters' => [],
                         'extra' => []
                     ]
-                ]);
+                ];
+                $this->config = Config::fromConfig($config);
             }
 
             public function autocomplete(AutocompleterQuery $query): Result
@@ -82,15 +83,15 @@ class AutocompleterControllerTest extends TestCase
                     2 => []
                 ];
 
-                $pagination = Pagination::fromConfig([
-                    'more' => $query->page === 1
-                ]);
+                $pagination = Pagination::fromConfig(['more' => $query->page === 1]);
                 $page = $query->page;
 
-                return Result::fromConfig([
+                $resultConfig = [
                     'results' => $this->transformObjectsToItem($results[$page]),
                     'pagination' => $pagination
-                ]);
+                ];
+
+                return Result::fromConfig($resultConfig);
             }
 
             public function isGranted(): int
@@ -104,7 +105,7 @@ class AutocompleterControllerTest extends TestCase
             {
                 parent::__construct($resolver);
 
-                $this->config = Config::fromConfig([
+                $config = [
                     'name' => 'test',
                     'root_alias' => 'a',
                     'id_property' => 'id',
@@ -125,7 +126,8 @@ class AutocompleterControllerTest extends TestCase
                         'parameters' => [],
                         'extra' => []
                     ]
-                ]);
+                ];
+                $this->config = Config::fromConfig($config);
             }
         };
 
@@ -172,7 +174,7 @@ class AutocompleterControllerTest extends TestCase
         $request = new Request(query: ['search' => 'text', 'page' => 1]);
         $result = $autocompleterController->autocomplete($request, 'ormAutocompleter');
 
-        $expected = new JsonResponse([
+        $expectedData = [
             'results' => [
                 [
                     'id' => 1,
@@ -188,7 +190,8 @@ class AutocompleterControllerTest extends TestCase
                 ]
             ],
             'pagination' => ['more' => true]
-        ]);
+        ];
+        $expected = new JsonResponse($expectedData);
 
         $this->assertEquals($expected, $result);
     }
@@ -200,10 +203,11 @@ class AutocompleterControllerTest extends TestCase
         $request = new Request(query: ['search' => 'text', 'page' => 2]);
         $result = $autocompleterController->autocomplete($request, 'ormAutocompleter');
 
-        $expected = new JsonResponse([
+        $expectedData = [
             'results' => [],
             'pagination' => ['more' => false]
-        ]);
+        ];
+        $expected = new JsonResponse($expectedData);
 
         $this->assertEquals($expected, $result);
     }

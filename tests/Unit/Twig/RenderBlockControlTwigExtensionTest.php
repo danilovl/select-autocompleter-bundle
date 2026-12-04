@@ -17,16 +17,18 @@ class RenderBlockControlTwigExtensionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->twig = new Environment(new FilesystemLoader, [
+        $options = [
             'cache' => __DIR__ . '/../../../var/cache/twig-test'
-        ]);
+        ];
+        $this->twig = new Environment(new FilesystemLoader, $options);
     }
 
     public function testExtension(): ContainerBuilder
     {
-        $parameterBag = new ParameterBag([
+        $parameters = [
             'twig.form.resources' => ['@SelectAutocompleter/Form/select_autocompleter.html.twig']
-        ]);
+        ];
+        $parameterBag = new ParameterBag($parameters);
         $container = new ContainerBuilder($parameterBag);
         (new AutocompleterExtension)->load(LoadConfigHelper::localTestData(), $container);
 

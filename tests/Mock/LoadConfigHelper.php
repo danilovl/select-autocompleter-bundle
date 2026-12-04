@@ -8,8 +8,10 @@ class LoadConfigHelper
 {
     public static function localTestData(): array
     {
+        $path = __DIR__ . DIRECTORY_SEPARATOR . 'test.yaml';
+
         /** @var array $result */
-        $result = Yaml::parseFile(__DIR__ . DIRECTORY_SEPARATOR . 'test.yaml');
+        $result = Yaml::parseFile($path);
 
         return $result;
     }

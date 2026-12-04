@@ -23,8 +23,11 @@ class AutocompeleterResolvedFormType extends ResolvedFormType
         parent::__construct($type, $typeExtensions, $parent);
     }
 
-    public function createBuilder(FormFactoryInterface $factory, string $name, array $options = []): FormBuilderInterface
-    {
+    public function createBuilder(
+        FormFactoryInterface $factory,
+        string $name,
+        array $options = []
+    ): FormBuilderInterface {
         $builder = parent::createBuilder($factory, $name, $options);
 
         if (isset($options['autocompleter'])) {

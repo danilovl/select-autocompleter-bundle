@@ -10,5 +10,8 @@ class Country
     #[ODM\Id]
     public ?string $id = null;
 
-    public function __construct(#[ODM\Field(type: 'string')] public string $name) {}
+    public function __construct(
+        #[ODM\Field(type: 'string')]
+        public string $name
+    ) {}
 }

@@ -151,7 +151,7 @@ class AutocompleterServiceTest extends TestCase
 
     private function createConfig(bool $publicAccess): Config
     {
-        return Config::fromConfig([
+        $config = [
             'name' => 'test',
             'root_alias' => 'a',
             'id_property' => 'id',
@@ -172,6 +172,8 @@ class AutocompleterServiceTest extends TestCase
                 'parameters' => [],
                 'extra' => []
             ]
-        ]);
+        ];
+
+        return Config::fromConfig($config);
     }
 }

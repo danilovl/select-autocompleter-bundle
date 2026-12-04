@@ -155,10 +155,13 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testDependentSelectMultipleParents(): void
     {
-        $autocompleterQuery = new AutocompleterQuery('o', 1, ['country' => [
-            (string) $this->countryId('Czechia'),
-            (string) $this->countryId('France')
-        ]]);
+        $dependentId = [
+            'country' => [
+                (string) $this->countryId('Czechia'),
+                (string) $this->countryId('France')
+            ]
+        ];
+        $autocompleterQuery = new AutocompleterQuery('o', 1, $dependentId);
         $result = $this->autocomplete(
             $this->dependentOnCountryConfig(),
             $autocompleterQuery
@@ -245,10 +248,11 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
     {
         $autocompleter = $this->createConfiguredAutocompleter(['multiple' => true]);
 
-        $cities = new AutocompleterTransformer($autocompleter, true)->reverseTransform([
+        $ids = [
             (string) $this->cityId('Bonn'),
             (string) $this->cityId('Paris')
-        ]);
+        ];
+        $cities = new AutocompleterTransformer($autocompleter, true)->reverseTransform($ids);
 
         $this->assertIsArray($cities);
         $names = $this->names($cities);
@@ -317,13 +321,11 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
 
     public function testSearchPatternOverridesSimple(): void
     {
-        $result = $this->autocomplete(
-            [
-                'search_simple' => ['name' => 'equal'],
-                'search_pattern' => ['name' => $this->searchPatternStartsWith()]
-            ],
-            new AutocompleterQuery('bo')
-        );
+        $options = [
+            'search_simple' => ['name' => 'equal'],
+            'search_pattern' => ['name' => $this->searchPatternStartsWith()]
+        ];
+        $result = $this->autocomplete($options, new AutocompleterQuery('bo'));
 
         $this->assertSame(['Bonn', 'Bordeaux'], $this->texts($result));
     }
@@ -349,14 +351,12 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
     public function testAllConditionsCombined(): void
     {
         $autocompleterQuery = new AutocompleterQuery('r', 1, ['country' => [(string) $this->countryId('Czechia')]]);
-        $result = $this->autocomplete(
-            [
-                ...$this->dependentOnCountryConfig(),
-                'where' => [$this->whereActive()],
-                'excluded_entity_id' => [$this->cityId('Prague')]
-            ],
-            $autocompleterQuery
-        );
+        $options = [
+            ...$this->dependentOnCountryConfig(),
+            'where' => [$this->whereActive()],
+            'excluded_entity_id' => [$this->cityId('Prague')]
+        ];
+        $result = $this->autocomplete($options, $autocompleterQuery);
 
         $this->assertSame(['Brno', 'Ostrava'], $this->texts($result));
     }
@@ -385,11 +385,20 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
         $content = (string) $response->getContent();
         $data = json_decode($content, true);
 
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame([
-            'results' => [['id' => $this->cityId('Bonn'), 'text' => 'Bonn', 'image' => null, 'children' => null]],
+        $expected = [
+            'results' => [
+                [
+                    'id' => $this->cityId('Bonn'),
+                    'text' => 'Bonn',
+                    'image' => null,
+                    'children' => null
+                ]
+            ],
             'pagination' => ['more' => false]
-        ], $data);
+        ];
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($expected, $data);
     }
 
     public function testControllerDependentIdAndPage(): void
@@ -440,12 +449,14 @@ abstract class AbstractAutocompleterFunctionalTestCase extends TestCase
     {
         $autocompleter = $this->createConfiguredAutocompleter(['multiple' => true]);
 
-        $this->expectException(TransformationFailedException::class);
-
-        new AutocompleterTransformer($autocompleter, true)->reverseTransform([
+        $ids = [
             (string) $this->cityId('Bonn'),
             $this->notExistId()
-        ]);
+        ];
+
+        $this->expectException(TransformationFailedException::class);
+
+        new AutocompleterTransformer($autocompleter, true)->reverseTransform($ids);
     }
 
     public static function provideSearchSimpleCases(): Generator

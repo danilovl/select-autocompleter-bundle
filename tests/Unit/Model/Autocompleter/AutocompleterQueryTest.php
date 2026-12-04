@@ -22,12 +22,13 @@ class AutocompleterQueryTest extends TestCase
 
     public function testFromRequestWithAllParameters(): void
     {
-        $request = new Request([
+        $query = [
             'search' => 'test search',
             'page' => '3',
             'dependentId' => ['cheque_dependent' => '10098'],
             'extra' => ['key1' => 'value1', 'key2' => 'value2']
-        ]);
+        ];
+        $request = new Request($query);
 
         $autocompleterQuery = AutocompleterQuery::fromRequest($request);
 
@@ -49,10 +50,11 @@ class AutocompleterQueryTest extends TestCase
 
     public function testFromRequestWithPartialParameters(): void
     {
-        $request = new Request([
+        $query = [
             'search' => 'partial search',
             'dependentId' => ['cheque_dependent' => '10098']
-        ]);
+        ];
+        $request = new Request($query);
 
         $autocompleterQuery = AutocompleterQuery::fromRequest($request);
 
@@ -64,9 +66,7 @@ class AutocompleterQueryTest extends TestCase
 
     public function testFromRequestTrimsSearchString(): void
     {
-        $request = new Request([
-            'search' => '   spaced search   '
-        ]);
+        $request = new Request(['search' => '   spaced search   ']);
 
         $autocompleterQuery = AutocompleterQuery::fromRequest($request);
 

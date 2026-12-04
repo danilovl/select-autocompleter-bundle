@@ -38,7 +38,7 @@
         "doctrine/orm": "^3.0",
         "doctrine/mongodb-odm": "^2.15.3",
         "doctrine/mongodb-odm-bundle": "^5.5.1",
-        "danilovl/phpstan-rules": "^0.0.3"
+        "danilovl/phpstan-rules": "^0.0.5"
     },
     "scripts": {
         "tests": "vendor/bin/phpunit tests/Unit",

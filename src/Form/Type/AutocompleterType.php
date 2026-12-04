@@ -53,6 +53,7 @@ class AutocompleterType extends AbstractType
         $errors = $view->vars['errors'];
 
         $values = [];
+
         if ($value !== null) {
             $values = $options['autocompleter']['select_option']['multiple'] ? $value : [$value];
         }

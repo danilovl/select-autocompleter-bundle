@@ -30,10 +30,11 @@ class ProductRepository implements ObjectRepository
     public function search(AutocompleterQuery $query, Config $config): QueryBuilder
     {
         $this->searchCallCount++;
+        $search = $query->search . '%';
 
         return $this->createQueryBuilder($config->rootAlias)
             ->andWhere("{$config->rootAlias}.name LIKE :custom_search")
-            ->setParameter('custom_search', $query->search . '%')
+            ->setParameter('custom_search', $search)
             ->setMaxResults($config->limit);
     }
 
