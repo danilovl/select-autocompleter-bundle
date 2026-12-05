@@ -608,7 +608,7 @@ You can restrict access to autocompleters by securing URL patterns.
 
 security:
    access_control:
-        - { path: ^/(%app_locales%)/select-autocompleter/(\w+)/autocomplete, roles: [ROLE_AUTCOMOPLETER, ROLE_ADMIN] }
+        - { path: ^/(%app_locales%)/select-autocompleter/(\w+)/autocomplete, allow_if: "is_granted('ROLE_AUTCOMOPLETER') or is_granted('ROLE_ADMIN')" }
 ```
 
 #### 5.3 By voter
