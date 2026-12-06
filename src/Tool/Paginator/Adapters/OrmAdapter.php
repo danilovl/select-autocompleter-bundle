@@ -4,30 +4,49 @@ namespace Danilovl\SelectAutocompleterBundle\Tool\Paginator\Adapters;
 
 use Danilovl\SelectAutocompleterBundle\Model\Paginator\PaginatorBuilderObject;
 use Danilovl\SelectAutocompleterBundle\Tool\Paginator\Interfaces\PaginatorAdapterInterface;
-use Doctrine\ORM\Tools\Pagination\Paginator as DoctrineORMPaginator;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\Tools\Pagination\{
+    OffsetPaginator,
+    Window
+};
 
 class OrmAdapter implements PaginatorAdapterInterface
 {
-    private DoctrineORMPaginator $ormPaginator;
+    private Query $query;
+
+    private OffsetPaginator $ormPaginator;
 
     public function __construct(PaginatorBuilderObject $paginatorBuilderObject)
     {
-        $query = $paginatorBuilderObject->autocompleterQueryBuilder->getQuery();
+        $this->query = $paginatorBuilderObject->autocompleterQueryBuilder->getQuery();
 
         foreach ($paginatorBuilderObject->hits as $name => $value) {
-            $query->setHint($name, $value);
+            $this->query->setHint($name, $value);
         }
 
-        $this->ormPaginator = new DoctrineORMPaginator($query);
+        $this->ormPaginator = new OffsetPaginator;
     }
 
     public function getTotalCount(): int
     {
-        return $this->ormPaginator->count();
+        return $this->ormPaginator->getTotalCount($this->query);
     }
 
     public function getResult(): array
     {
-        return iterator_to_array($this->ormPaginator->getIterator());
+        $firstResult = $this->query->getFirstResult();
+        $maxResults = $this->query->getMaxResults();
+
+        if ($maxResults === null || $maxResults < 1) {
+            /** @var array $result */
+            $result = $this->query->getResult();
+
+            return $result;
+        }
+
+        $window = new Window(max(0, $firstResult), $maxResults);
+        $page = $this->ormPaginator->paginate($this->query, $window);
+
+        return array_values($page->getItems());
     }
 }

@@ -12,6 +12,7 @@ use Danilovl\SelectAutocompleterBundle\Model\Autocompleter\AutocompleterQuery;
 use Danilovl\SelectAutocompleterBundle\Tool\Paginator\Interfaces\PaginatorInterface;
 use Danilovl\SelectAutocompleterBundle\Tool\Paginator\Paginator;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Form\ChoiceList\{
     EntityLoaderInterface,
     ORMQueryBuilderLoader
@@ -139,13 +140,14 @@ class OrmAutocompleter extends BaseDoctrineAutocompleter
         $alias = $this->config->rootAlias;
         if (empty($this->config->orderBy)) {
             $sort = sprintf('%s.%s', $alias, $this->config->idProperty);
-            $builder->addOrderBy($sort, OrderByConstant::ASC);
+            $builder->addOrderBy($sort, SortDirection::Ascending);
 
             return;
         }
 
         foreach ($this->config->orderBy as $sort => $order) {
-            $builder->addOrderBy("{$alias}.$sort", $order);
+            $direction = $order === OrderByConstant::DESC ? SortDirection::Descending : SortDirection::Ascending;
+            $builder->addOrderBy("{$alias}.$sort", $direction);
         }
     }
 

@@ -9,6 +9,7 @@ use Doctrine\ORM\{
     QueryBuilder,
     EntityRepository
 };
+use SortDirection;
 
 /**
  * @extends EntityRepository<City>
@@ -25,7 +26,7 @@ class CityRepository extends EntityRepository
             ->andWhere("$alias.name LIKE :search")
             ->setParameter('population', 1_000_000)
             ->setParameter('search', $search)
-            ->orderBy("$alias.name", 'ASC')
+            ->orderBy("$alias.name", SortDirection::Ascending)
             ->setFirstResult(($query->page - 1) * $config->limit)
             ->setMaxResults($config->limit);
     }
